@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Cast Receiver · Feedback</title>
+  <style>
+    :root {
+      --surface: #0e1415;
+      --surface-card: #1a2122;
+      --surface-high: #252b2c;
+      --outline: #3f484a;
+      --primary: #4fd8eb;
+      --on-primary: #00363d;
+      --primary-container: #004f58;
+      --on-primary-container: #97f0ff;
+      --on-surface: #dee3e5;
+      --on-surface-variant: #bfc8ca;
+      --success: #7ddb9c;
+      --error: #ffb4ab;
+      --radius-card: 20px;
+      --radius-pill: 999px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(120% 80% at 50% 0%, #12282d 0%, var(--surface) 58%);
+      color: var(--on-surface);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      padding: 18px 16px 40px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 540px; margin: 0 auto; }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: var(--primary-container);
+      color: var(--primary);
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 18px;
+      flex-shrink: 0;
+    }
+    h1 { font-size: 20px; margin: 0; color: #fff; font-weight: 600; }
+    .sub { font-size: 12.5px; color: var(--on-surface-variant); margin: 2px 0 0; }
+    select.lang-select {
+      background: var(--surface-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .card {
+      background: var(--surface-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-card);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .ticket-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .ticket-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--on-primary-container);
+      background: rgba(79, 216, 235, 0.12);
+      border: 1px solid rgba(79, 216, 235, 0.28);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+    }
+    .pill-status {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(125, 219, 156, 0.14);
+      color: var(--success);
+    }
+    .pill-status.offline {
+      background: rgba(79, 216, 235, 0.14);
+      color: var(--on-primary-container);
+    }
+    .offline-summary {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--on-surface-variant);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 10px 12px;
+      word-break: break-word;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      margin: 0 0 10px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--on-surface);
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+    .lan-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lan-desc { font-size: 13px; color: var(--on-surface-variant); margin: 0; }
+    .btn-tonal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid rgba(79, 216, 235, 0.35);
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--surface-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus { border-color: var(--primary); }
+    textarea { min-height: 98px; resize: vertical; }
+    .field-gap { margin-top: 12px; }
+    .hint { font-size: 12px; color: var(--on-surface-variant); margin: 8px 0 0; }
+    .btn-submit {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px 20px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: opacity 0.15s ease;
+    }
+    .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+    .alert {
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error {
+      display: block;
+      background: rgba(255, 180, 171, 0.14);
+      border: 1px solid rgba(255, 180, 171, 0.4);
+      color: var(--error);
+    }
+    .done-card {
+      display: none;
+      text-align: center;
+      padding: 32px 22px;
+    }
+    .done-icon {
+      width: 58px; height: 58px; border-radius: 50%;
+      background: rgba(125, 219, 156, 0.18);
+      color: var(--success);
+      font-size: 28px; font-weight: 700;
+      display: inline-grid; place-items: center;
+      margin-bottom: 14px;
+    }
+    .done-card h2 { margin: 0 0 8px; font-size: 20px; color: #fff; }
+    .done-card p { margin: 6px 0; font-size: 14px; color: var(--on-surface-variant); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand">
+        <div class="badge">TV</div>
+        <div>
+          <h1 id="t-title">Cast Receiver Feedback</h1>
+          <p class="sub" id="t-sub">Quick issue report linked with your TV diagnostics</p>
+        </div>
+      </div>
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="pt">Português</option>
+        <option value="ru">Русский</option>
+      </select>
+    </div>
+
+    <div id="alertBox" class="alert"></div>
+
+    <div id="formContainer">
+      <div class="card">
+        <div class="ticket-bar">
+          <span class="ticket-id" id="ticketBadge">Ticket: --</span>
+          <span class="pill-status" id="modeBadge">TV Logs Linked</span>
+        </div>
+        <div id="offlineSummary" class="offline-summary" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <p class="section-title" id="t-cat-label">1. What issue are you experiencing? *</p>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+
+      <div class="card">
+        <p class="section-title" id="t-sender-label">2. Which casting method / phone are you using?</p>
+        <div class="chips" id="senderChips"></div>
+      </div>
+
+      <div class="card" id="lanCard" style="display:none;">
+        <p class="section-title" id="t-lan-label">3. Optional: Test local network connection</p>
+        <div class="lan-box">
+          <p class="lan-desc" id="t-lan-desc">Tap below to check if your phone can directly open the TV's local page, then select the result:</p>
+          <a id="lanTestLink" class="btn-tonal" target="_blank" rel="noopener noreferrer">Open TV Local Test Page ↗</a>
+          <div class="chips" id="lanChips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <label class="section-title" for="descInput" id="t-desc-label" style="display:block;">Details (optional)</label>
+        <textarea id="descInput" maxlength="2000" placeholder="e.g. iPhone 15 on same Wi-Fi cannot find the TV, or AirPlay stops after 1 minute..."></textarea>
+
+        <div class="field-gap">
+          <label class="section-title" for="contactInput" id="t-contact-label" style="display:block;">Email / Contact (optional)</label>
+          <input id="contactInput" type="text" maxlength="120" placeholder="name@example.com" />
+        </div>
+        <p class="hint" id="t-privacy">Diagnostic info and your description are stored solely for troubleshooting.</p>
+      </div>
+
+      <button id="submitBtn" class="btn-submit" type="button">Submit Feedback</button>
+    </div>
+
+    <div id="doneCard" class="card done-card">
+      <div class="done-icon">✓</div>
+      <h2 id="t-done-title">Thank you! Feedback received</h2>
+      <p id="t-done-desc">Your report and TV diagnostic logs have been saved.</p>
+      <p><span class="ticket-id" id="doneTicketId"></span></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      serverTimestamp,
+      Timestamp
+    } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+    // =========================================================================
+    // TODO: 替换为 Firebase Console -> 项目 aicareles -> 项目设置 -> Web 应用的真实配置
+    // =========================================================================
+    const FIREBASE_WEB_CONFIG = {
+      apiKey: "REPLACE_WITH_YOUR_WEB_API_KEY",
+      authDomain: "aicareles.firebaseapp.com",
+      projectId: "aicareles",
+      storageBucket: "aicareles.firebasestorage.app",
+      messagingSenderId: "243435526187",
+      appId: "REPLACE_WITH_YOUR_WEB_APP_ID"
+    };
+
+    const COLLECTION = "dlnaTvFeedback";
+
+    const I18N = {
+      en: {
+        title: "Cast Receiver Feedback",
+        sub: "Quick issue report linked with your TV diagnostics",
+        linked: "● TV Logs Linked",
+        offline: "● Offline QR Diagnostics",
+        direct: "● Web Report",
+        catLabel: "1. What issue are you experiencing? *",
+        senderLabel: "2. Which casting method / phone are you using?",
+        lanLabel: "3. Optional: Test local network connection",
+        lanDesc: "Tap below to check if your phone can open the TV's local page, then select the result:",
+        lanBtn: "Test Direct TV Connection ↗",
+        descLabel: "Details (optional)",
+        descPh: "e.g. Phone on same Wi-Fi cannot find the TV, or casting stops midway...",
+        contactLabel: "Email / Contact (optional)",
+        privacy: "Diagnostic info and your report are used only for troubleshooting.",
+        submit: "Submit Feedback",
+        submitting: "Submitting…",
+        doneTitle: "Thank you! Feedback received",
+        doneDesc: "Your report and TV diagnostic logs have been saved.",
+        errSelectCat: "Please select an issue type first.",
+        errConfig: "Firebase Web Config is not filled yet. Please replace FIREBASE_WEB_CONFIG in index.html.",
+        errSubmit: "Submission failed. Please check your network and try again.",
+        cats: [
+          ["cannot_discover", "Phone can't find TV"],
+          ["cast_failed", "Found TV, cast failed"],
+          ["playback_error", "Black screen / No audio"],
+          ["disconnect_lag", "Lag / Disconnects"],
+          ["billing_ads", "VIP / Billing / Ads"],
+          ["other", "Other"]
+        ],
+        senders: [
+          ["ios_airplay", "iPhone / iPad AirPlay"],
+          ["android_dlna", "Android DLNA"],
+          ["web_remote", "Web Remote"],
+          ["smb_nas", "SMB / NAS"],
+          ["other", "Other"]
+        ],
+        lanOpts: [
+          ["reachable", "Page opened (LAN OK)"],
+          ["unreachable", "Cannot open page"],
+          ["skipped", "Skip"]
+        ]
+      },
+      zh: {
+        title: "电视投屏问题反馈",
+        sub: "已关联电视端诊断日志，手机快速提交",
+        linked: "● 已关联电视完整日志",
+        offline: "● 离线模式（含电视基础诊断）",
+        direct: "● 网页直接反馈",
+        catLabel: "1. 您遇到了什么问题？*",
+        senderLabel: "2. 您使用的投屏方式 / 手机类型",
+        lanLabel: "3. 可选：一键检测手机能否直连电视",
+        lanDesc: "点击下方按钮测试手机能否打开电视局域网页面，然后回来点选结果：",
+        lanBtn: "测试局域网直连电视 ↗",
+        descLabel: "补充说明（可选）",
+        descPh: "例如：手机和电视连了同一个 Wi-Fi 但搜不到设备，或投屏几分钟后断开…",
+        contactLabel: "联系邮箱 / 联系方式（可选）",
+        privacy: "诊断信息与反馈内容仅用于排查定位问题。",
+        submit: "提交反馈",
+        submitting: "正在提交…",
+        doneTitle: "感谢反馈，已收到！",
+        doneDesc: "您的问题描述与电视端诊断日志已成功保存。",
+        errSelectCat: "请先选择一个问题类型。",
+        errConfig: "尚未配置 Firebase Web 参数，请先在 index.html 中填写 FIREBASE_WEB_CONFIG。",
+        errSubmit: "提交失败，请检查手机网络后重试。",
+        cats: [
+          ["cannot_discover", "手机搜不到电视"],
+          ["cast_failed", "搜到了但投屏失败"],
+          ["playback_error", "黑屏 / 无声 / 字幕异常"],
+          ["disconnect_lag", "卡顿 / 频繁断开"],
+          ["billing_ads", "会员 / 购买 / 广告"],
+          ["other", "其他问题"]
+        ],
+        senders: [
+          ["ios_airplay", "iPhone / iPad AirPlay"],
+          ["android_dlna", "Android DLNA"],
+          ["web_remote", "网页扫码投屏"],
+          ["smb_nas", "SMB / NAS"],
+          ["other", "其他"]
+        ],
+        lanOpts: [
+          ["reachable", "能打开（局域网互通）"],
+          ["unreachable", "打不开"],
+          ["skipped", "暂不测试"]
+        ]
+      },
+      "zh-TW": {
+        title: "電視投屏問題回饋",
+        sub: "已關聯電視端診斷日誌，手機快速提交",
+        linked: "● 已關聯電視完整日誌",
+        offline: "● 離線模式（含電視基礎診斷）",
+        direct: "● 網頁直接回饋",
+        catLabel: "1. 您遇到了什麼問題？*",
+        senderLabel: "2. 您使用的投屏方式 / 手機類型",
+        lanLabel: "3. 選填：測試手機能否直連電視",
+        lanDesc: "點擊下方按鈕測試手機能否開啟電視區域網路頁面，再回來點選結果：",
+        lanBtn: "測試區域網路直連電視 ↗",
+        descLabel: "補充說明（選填）",
+        descPh: "例如：手機與電視連同一 Wi-Fi 但搜尋不到裝置…",
+        contactLabel: "聯絡信箱（選填）",
+        privacy: "診斷資訊與回饋內容僅用於問題排查。",
+        submit: "提交回饋",
+        submitting: "提交中…",
+        doneTitle: "感謝回饋，已收到！",
+        doneDesc: "您的問題描述與電視端診斷日誌已儲存。",
+        errSelectCat: "請先選擇一個問題類型。",
+        errConfig: "尚未設定 FIREBASE_WEB_CONFIG。",
+        errSubmit: "提交失敗，請檢查網路後重試。",
+        cats: [
+          ["cannot_discover", "手機搜尋不到電視"],
+          ["cast_failed", "搜到了但投屏失敗"],
+          ["playback_error", "黑畫面 / 無聲 / 字幕異常"],
+          ["disconnect_lag", "卡頓 / 頻繁斷線"],
+          ["billing_ads", "會員 / 購買 / 廣告"],
+          ["other", "其他問題"]
+        ],
+        senders: [
+          ["ios_airplay", "iPhone / iPad AirPlay"],
+          ["android_dlna", "Android DLNA"],
+          ["web_remote", "網頁掃碼投屏"],
+          ["smb_nas", "SMB / NAS"],
+          ["other", "其他"]
+        ],
+        lanOpts: [
+          ["reachable", "可開啟（區網互通）"],
+          ["unreachable", "無法開啟"],
+          ["skipped", "略過"]
+        ]
+      },
+      ja: {
+        title: "Cast Receiver フィードバック",
+        sub: "TV診断ログ付きで簡単に問題を報告",
+        linked: "● TVログ連携済み",
+        offline: "● オフラインQR診断",
+        direct: "● Web報告",
+        catLabel: "1. 発生している問題を選択してください *",
+        senderLabel: "2. ご利用のキャスト方式 / スマホ",
+        lanLabel: "3. 任意：ローカルネットワーク接続テスト",
+        lanDesc: "下のボタンでTVのローカルページが開けるか確認し、結果を選択してください：",
+        lanBtn: "TVローカル接続テスト ↗",
+        descLabel: "詳細（任意）",
+        descPh: "例：同じWi-FiなのにTVが見つからない、途中で切れる等…",
+        contactLabel: "メールアドレス（任意）",
+        privacy: "診断情報と内容は不具合調査のみに使用します。",
+        submit: "送信する",
+        submitting: "送信中…",
+        doneTitle: "ご報告ありがとうございます",
+        doneDesc: "問題内容とTV診断ログを保存しました。",
+        errSelectCat: "問題の種類を選択してください。",
+        errConfig: "FIREBASE_WEB_CONFIG が未設定です。",
+        errSubmit: "送信に失敗しました。通信環境を確認して再試行してください。",
+        cats: [
+          ["cannot_discover", "TVが見つからない"],
+          ["cast_failed", "見つかるがキャスト失敗"],
+          ["playback_error", "真っ暗 / 音が出ない"],
+          ["disconnect_lag", "カクつく / すぐ切れる"],
+          ["billing_ads", "VIP / 課金 / 広告"],
+          ["other", "その他"]
+        ],
+        senders: [
+          ["ios_airplay", "iPhone / iPad AirPlay"],
+          ["android_dlna", "Android DLNA"],
+          ["web_remote", "Webリモート"],
+          ["smb_nas", "SMB / NAS"],
+          ["other", "その他"]
+        ],
+        lanOpts: [
+          ["reachable", "開けた（LAN正常）"],
+          ["unreachable", "開けない"],
+          ["skipped", "スキップ"]
+        ]
+      },
+      ko: {
+        title: "Cast Receiver 문제 신고",
+        sub: "TV 진단 로그와 함께 빠르게 피드백 보내기",
+        linked: "● TV 로그 연결됨",
+        offline: "● 오프라인 QR 진단",
+        direct: "● 웹 신고",
+        catLabel: "1. 어떤 문제가 발생했나요? *",
+        senderLabel: "2. 사용 중인 캐스팅 방식 / 휴대폰",
+        lanLabel: "3. 선택: 로컬 네트워크 연결 테스트",
+        lanDesc: "아래 버튼으로 TV 로컬 페이지가 열리는지 확인 후 결과를 선택해 주세요:",
+        lanBtn: "TV 로컬 연결 테스트 ↗",
+        descLabel: "상세 설명 (선택)",
+        descPh: "예: 같은 Wi-Fi인데 TV가 검색되지 않음…",
+        contactLabel: "이메일 / 연락처 (선택)",
+        privacy: "진단 정보와 피드백은 문제 해결 목적으로만 사용됩니다.",
+        submit: "피드백 제출",
+        submitting: "제출 중…",
+        doneTitle: "피드백이 접수되었습니다",
+        doneDesc: "내용과 TV 진단 로그가 정상 저장되었습니다.",
+        errSelectCat: "문제 유형을 먼저 선택해 주세요.",
+        errConfig: "FIREBASE_WEB_CONFIG가 설정되지 않았습니다.",
+        errSubmit: "제출에 실패했습니다. 네트워크를 확인 후 다시 시도해 주세요.",
+        cats: [
+          ["cannot_discover", "TV가 검색되지 않음"],
+          ["cast_failed", "검색되지만 캐스팅 실패"],
+          ["playback_error", "검은 화면 / 소리 없음"],
+          ["disconnect_lag", "끊김 / 연결 해제"],
+          ["billing_ads", "VIP / 결제 / 광고"],
+          ["other", "기타"]
+        ],
+        senders: [
+          ["ios_airplay", "iPhone / iPad AirPlay"],
+          ["android_dlna", "Android DLNA"],
+          ["web_remote", "웹 리모컨"],
+          ["smb_nas", "SMB / NAS"],
+          ["other", "기타"]
+        ],
+        lanOpts: [
+          ["reachable", "열림 (LAN 정상)"],
+          ["unreachable", "열리지 않음"],
+          ["skipped", "건너뛰기"]
+        ]
+      }
+    };
+
+    // 其他语种自动回退到英文，保持单文件精简
+    ["es", "fr", "de", "pt", "ru"].forEach(k => { if (!I18N[k]) I18N[k] = I18N.en; });
+
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode") === "offline"
+      ? "offline"
+      : (params.get("id") && params.get("t") ? "online" : "direct");
+
+    const ticketId = (params.get("id") || generateFallbackId()).slice(0, 40);
+    const writeToken = (params.get("t") || "").slice(0, 64);
+    const lanUrl = sanitizeLanUrl(params.get("lan") || "");
+
+    let currentLang = detectLang(params.get("lang") || navigator.language || "en");
+    let selectedCategory = "";
+    let selectedSender = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      ? "ios_airplay"
+      : (/Android/i.test(navigator.userAgent) ? "android_dlna" : "other");
+    let selectedLan = "skipped";
+
+    const $ = (id) => document.getElementById(id);
+
+    function detectLang(raw) {
+      const s = (raw || "en").toLowerCase();
+      if (s.startsWith("zh-tw") || s.startsWith("zh-hk") || s.startsWith("zh-hant")) return "zh-TW";
+      if (s.startsWith("zh")) return "zh";
+      if (s.startsWith("ja")) return "ja";
+      if (s.startsWith("ko")) return "ko";
+      if (s.startsWith("es")) return "es";
+      if (s.startsWith("fr")) return "fr";
+      if (s.startsWith("de")) return "de";
+      if (s.startsWith("pt")) return "pt";
+      if (s.startsWith("ru")) return "ru";
+      return "en";
+    }
+
+    function generateFallbackId() {
+      const d = new Date();
+      const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+      const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let r = "";
+      for (let i = 0; i < 6; i++) r += chars[Math.floor(Math.random() * chars.length)];
+      return `WEB-${ymd}-${r}`;
+    }
+
+    function sanitizeLanUrl(raw) {
+      try {
+        const u = new URL(raw);
+        if (u.protocol === "http:" && /^(\d{1,3}\.){3}\d{1,3}$/.test(u.hostname)) {
+          return u.toString();
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    function renderChips(containerId, items, currentValue, onPick) {
+      const box = $(containerId);
+      box.innerHTML = "";
+      items.forEach(([val, label]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (currentValue === val ? " active" : "");
+        btn.textContent = label;
+        btn.onclick = () => {
+          onPick(val);
+          renderChips(containerId, items, val, onPick);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "en";
+      const t = I18N[currentLang];
+      $("langSelect").value = currentLang;
+      $("t-title").textContent = t.title;
+      $("t-sub").textContent = t.sub;
+      $("ticketBadge").textContent = ticketId;
+      $("modeBadge").textContent = mode === "online" ? t.linked : (mode === "offline" ? t.offline : t.direct);
+      $("modeBadge").className = "pill-status" + (mode === "online" ? "" : " offline");
+
+      $("t-cat-label").textContent = t.catLabel;
+      $("t-sender-label").textContent = t.senderLabel;
+      $("t-lan-label").textContent = t.lanLabel;
+      $("t-lan-desc").textContent = t.lanDesc;
+      $("lanTestLink").textContent = t.lanBtn;
+      $("t-desc-label").textContent = t.descLabel;
+      $("descInput").placeholder = t.descPh;
+      $("t-contact-label").textContent = t.contactLabel;
+      $("t-privacy").textContent = t.privacy;
+      $("submitBtn").textContent = t.submit;
+      $("t-done-title").textContent = t.doneTitle;
+      $("t-done-desc").textContent = t.doneDesc;
+
+      renderChips("categoryChips", t.cats, selectedCategory, (v) => { selectedCategory = v; showError(""); });
+      renderChips("senderChips", t.senders, selectedSender, (v) => { selectedSender = v; });
+      if (lanUrl) {
+        $("lanCard").style.display = "block";
+        $("lanTestLink").href = lanUrl;
+        renderChips("lanChips", t.lanOpts, selectedLan, (v) => { selectedLan = v; });
+      }
+    }
+
+    function showError(msg) {
+      const box = $("alertBox");
+      if (!msg) {
+        box.style.display = "none";
+        box.className = "alert";
+        box.textContent = "";
+      } else {
+        box.className = "alert error";
+        box.textContent = msg;
+      }
+    }
+
+    if (mode === "offline") {
+      const parts = [
+        params.get("m") ? `TV: ${params.get("m")}` : "",
+        params.get("v") ? `App: ${params.get("v")}` : "",
+        params.get("net") ? `Net: ${params.get("net")}` : "",
+        params.get("ip") ? `IP: ${params.get("ip")}` : "",
+        params.get("dlna") ? `DLNA:${params.get("dlna") === "1" ? "ON" : "OFF"}` : "",
+        params.get("ap") ? `AirPlay:${params.get("ap") === "1" ? "ON" : "OFF"}` : ""
+      ].filter(Boolean);
+      if (parts.length) {
+        $("offlineSummary").style.display = "block";
+        $("offlineSummary").textContent = parts.join(" · ");
+      }
+    }
+
+    $("langSelect").addEventListener("change", (e) => applyLanguage(e.target.value));
+    applyLanguage(currentLang);
+
+    const isConfigured =
+      FIREBASE_WEB_CONFIG.apiKey &&
+      !FIREBASE_WEB_CONFIG.apiKey.startsWith("REPLACE_") &&
+      FIREBASE_WEB_CONFIG.appId &&
+      !FIREBASE_WEB_CONFIG.appId.startsWith("REPLACE_");
+
+    let db = null;
+    if (isConfigured) {
+      const app = initializeApp(FIREBASE_WEB_CONFIG);
+      db = getFirestore(app);
+    }
+
+    $("submitBtn").addEventListener("click", async () => {
+      const t = I18N[currentLang];
+      if (!selectedCategory) {
+        showError(t.errSelectCat);
+        return;
+      }
+      if (!db) {
+        showError(t.errConfig);
+        return;
+      }
+
+      const btn = $("submitBtn");
+      btn.disabled = true;
+      btn.textContent = t.submitting;
+      showError("");
+
+      const userPayload = {
+        category: selectedCategory,
+        senderPlatform: selectedSender,
+        lanPingResult: lanUrl ? selectedLan : "unavailable",
+        description: $("descInput").value.trim().slice(0, 2000),
+        contact: $("contactInput").value.trim().slice(0, 120),
+        phoneUa: (navigator.userAgent || "").slice(0, 260),
+        pageLang: currentLang,
+        submittedAt: serverTimestamp()
+      };
+
+      const expireDate = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+
+      try {
+        const ref = doc(db, COLLECTION, ticketId);
+        if (mode === "online") {
+          await updateDoc(ref, {
+            status: "submitted",
+            submittedToken: writeToken,
+            updatedAt: serverTimestamp(),
+            user: userPayload
+          });
+        } else {
+          const tvSummary = {
+            versionName: (params.get("v") || "").slice(0, 32),
+            flavor: (params.get("f") || "").slice(0, 16),
+            model: (params.get("m") || "").slice(0, 64),
+            androidSdk: Number(params.get("sdk") || 0) || 0,
+            networkType: (params.get("net") || "").slice(0, 16),
+            ip: (params.get("ip") || "").slice(0, 45),
+            gateway: (params.get("gw") || "").slice(0, 45),
+            hasVpn: params.get("vpn") === "1",
+            dlnaRunning: params.get("dlna") === "1",
+            airplayReady: params.get("ap") === "1",
+            webcastUrl: lanUrl.replace(/\/ping$/, "")
+          };
+          await setDoc(ref, {
+            ticketId,
+            status: "submitted",
+            source: mode === "offline" ? "tv_qr_offline" : "web_direct",
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            expireAt: Timestamp.fromDate(expireDate),
+            tv: tvSummary,
+            user: userPayload
+          });
+        }
+
+        $("formContainer").style.display = "none";
+        $("doneTicketId").textContent = ticketId;
+        $("doneCard").style.display = "block";
+      } catch (err) {
+        console.error("Feedback submit error:", err);
+        showError(`${t.errSubmit} (${err.code || err.message || "error"})`);
+        btn.disabled = false;
+        btn.textContent = t.submit;
+      }
+    });
+  </script>
+</body>
+</html>
